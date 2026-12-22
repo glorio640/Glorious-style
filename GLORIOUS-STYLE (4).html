@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<title>GLORIOUS STYLE</title>
+<style>
+:root{--bg:#101010;--panel:#1b1b1b;--gold:#d7b45a;--gold2:#f1d88b;--muted:#aaa;--line:#38332a;--red:#d96b6b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f3e9;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:24px 18px 18px;text-align:center;background:linear-gradient(145deg,#090909,#242018);border-bottom:1px solid var(--gold)}
+.logo{font-family:Georgia,serif;letter-spacing:3px;color:var(--gold2);font-size:clamp(25px,7vw,38px);font-weight:bold}.sub{font-size:11px;letter-spacing:3px;color:#c9b77f;margin-top:5px}
+nav{display:flex;gap:7px;overflow:auto;padding:12px;background:#141414;position:sticky;top:0;z-index:2;border-bottom:1px solid #302b20}
+nav button{white-space:nowrap;flex:1;min-width:max-content}
+button,.btn{border:1px solid var(--gold);background:#211d14;color:var(--gold2);padding:11px 14px;border-radius:10px;font-weight:650;font-size:14px}
+button.primary{background:var(--gold);color:#17130a}button.danger{border-color:#874343;color:#ffaaaa;background:#261717}
+main{max-width:850px;margin:auto;padding:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin:0 0 14px}
+h2{font-family:Georgia,serif;color:var(--gold2);font-size:22px;margin:0 0 14px}h3{color:var(--gold2);font-size:16px;margin:16px 0 8px}
+label{display:block;color:#d6cba9;font-size:13px;margin:10px 0 5px}input,select,textarea{width:100%;padding:12px;border:1px solid #4b4435;border-radius:9px;background:#101010;color:#fff;font:inherit}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.muted{color:var(--muted);font-size:13px}.client{padding:13px;border:1px solid #393328;border-radius:11px;margin:9px 0;background:#151515}.client strong{color:var(--gold2);font-size:16px}.client small{color:#aaa}.client .actions{margin-top:10px}
+.measure-row{display:grid;grid-template-columns:1fr 105px 34px;gap:7px;align-items:center;margin:7px 0}.measure-row input{padding:9px}.measure-row button{padding:8px}
+.hidden{display:none!important}.empty{padding:24px;text-align:center;color:#aaa}.notice{background:#272115;border-left:3px solid var(--gold);padding:11px;border-radius:7px;color:#e8d9ad;font-size:13px}
+footer{text-align:center;color:#80765e;padding:22px;font-size:11px;letter-spacing:1px}
+@media(max-width:480px){main{padding:12px}.grid{grid-template-columns:1fr 1fr}.panel{padding:13px}.measure-row{grid-template-columns:1fr 85px 32px}}
+</style>
+</head>
+<body>
+<header><div class="logo">GLORIOUS STYLE</div><div class="sub">ATELIER DE COUTURE</div></header>
+<nav>
+<button onclick="show('clients')">Clients</button><button onclick="show('form')">+ Nouveau</button><button onclick="show('custom')">Mes mesures</button><button onclick="show('backup')">Sauvegarde</button>
+</nav>
+<main>
+<section id="clients">
+<div class="panel"><h2>Mes clients</h2><input id="search" placeholder="Rechercher un client..." oninput="renderClients()"><div id="clientList"></div></div>
+</section>
+<section id="form" class="hidden">
+<div class="panel"><h2 id="formTitle">Nouveau client</h2><input type="hidden" id="clientId">
+<div class="grid"><div><label>Nom complet *</label><input id="name" placeholder="Nom du client"></div><div><label>Téléphone</label><input id="phone" inputmode="tel" placeholder="Téléphone"></div></div>
+<div class="grid"><div><label>Genre</label><select id="gender"><option value="Femme">Femme</option><option value="Homme">Homme</option><option value="Enfant">Enfant</option><option value="Autre">Autre</option></select></div><div><label>Date</label><input id="date" type="date"></div></div>
+<label>Notes / modèle souhaité</label><textarea id="notes" rows="2" placeholder="Notes sur la commande..."></textarea>
+<h3>Mensurations (cm)</h3><div class="notice">Saisis les mesures nécessaires. Tu peux ajouter ou retirer des lignes pour chaque client.</div>
+<div id="measureFields"></div><div class="actions"><button onclick="addMeasureRow()">+ Ajouter une mesure</button></div>
+<div class="actions"><button class="primary" onclick="saveClient()">Enregistrer le client</button><button onclick="resetForm();show('clients')">Annuler</button></div>
+</div></section>
+<section id="custom" class="hidden"><div class="panel"><h2>Mes mesures personnalisées</h2><p class="muted">Ajoute les mesures qui manquent à ta méthode de couture. Elles seront proposées pour chaque nouveau client.</p><div id="customList"></div><div class="grid"><div><label>Nom de la mesure</label><input id="customName" placeholder="Ex. Tour de poignet"></div><div><label>Unité</label><select id="customUnit"><option>cm</option><option>mm</option><option>m</option></select></div></div><div class="actions"><button class="primary" onclick="addCustom()">Ajouter cette mesure</button></div></div></section>
+<section id="backup" class="hidden"><div class="panel"><h2>Sauvegarde des données</h2><div class="notice">Les clients et mesures sont enregistrés dans le stockage de ce navigateur sur ce téléphone. Fais régulièrement une exportation pour garder une copie de sécurité.</div><div class="actions"><button class="primary" onclick="exportData()">Télécharger ma sauvegarde</button><label class="btn" style="display:inline-block;margin:0">Importer une sauvegarde<input type="file" accept="application/json,.json" style="display:none" onchange="importData(event)"></label></div><h3>Installation sur Android</h3><ol class="muted"><li>Ouvre ce fichier avec Google Chrome.</li><li>Dans Chrome, touche le menu ⋮.</li><li>Choisis « Ajouter à l'écran d'accueil » si cette option est proposée.</li><li>Utilise l'icône GLORIOUS STYLE pour y accéder rapidement.</li></ol><p class="muted">Important : cette version fonctionne dans le navigateur. Les données restent sur ce téléphone et ne se synchronisent pas automatiquement entre appareils. Ne supprime pas les données du navigateur sans avoir exporté une sauvegarde.</p></div></section>
+</main><footer>GLORIOUS STYLE • MESURES & CRÉATIONS</footer>
+<script>
+const KEY='glorious_style_v1';
+const defaults=['Tour de poitrine','Tour de taille','Tour de bassin','Carrure','Largeur dos','Longueur dos','Longueur devant','Longueur manche','Tour de bras','Tour de poignet','Longueur pantalon','Tour de cuisse','Tour de genou','Tour de cheville','Entrejambe','Pince','Bas','Longue haut'];
+let db={clients:[],custom:[{name:'Pince',unit:'cm'},{name:'Bas',unit:'cm'},{name:'Longue haut',unit:'cm'}]};
+function load(){try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.clients)){db=x;if(!Array.isArray(db.custom))db.custom=[]}}catch(e){}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(db))}
+function show(id){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');if(id==='clients')renderClients();if(id==='custom')renderCustom();if(id==='form'&&!document.getElementById('clientId').value)buildMeasureFields()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderClients(){let q=document.getElementById('search').value.toLowerCase();let arr=db.clients.filter(c=>(c.name+' '+c.phone).toLowerCase().includes(q));let el=document.getElementById('clientList');el.innerHTML=arr.length?arr.map(c=>`<div class="client"><strong>${esc(c.name)}</strong><br><small>${esc(c.gender)} · ${esc(c.phone||'Sans téléphone')} · ${esc(c.date||'')}</small><div class="actions"><button onclick="editClient('${c.id}')">Ouvrir / modifier</button><button class="danger" onclick="deleteClient('${c.id}')">Supprimer</button></div></div>`).join(''):'<div class="empty">Aucun client enregistré pour le moment.</div>'}
+function buildMeasureFields(vals={}){let names=[...defaults,...db.custom.map(x=>x.name)].filter((v,i,a)=>a.indexOf(v)===i);document.getElementById('measureFields').innerHTML=names.map(n=>`<div class="measure-row"><label>${esc(n)}</label><input type="number" step="0.1" min="0" data-measure="${esc(n)}" value="${esc(vals[n]??'')}" placeholder="cm"><button aria-label="Retirer" onclick="this.parentElement.remove()">×</button></div>`).join('')}
+function addMeasureRow(){let wrap=document.getElementById('measureFields');let d=document.createElement('div');d.className='measure-row';d.innerHTML='<input placeholder="Nom de la mesure" aria-label="Nom de la mesure"><input type="number" min="0" step="0.1" placeholder="cm" aria-label="Valeur"><button onclick="this.parentElement.remove()">×</button>';d.dataset.extra='1';wrap.appendChild(d)}
+function saveClient(){let name=document.getElementById('name').value.trim();if(!name){alert('Entre le nom du client.');return}let measures={};document.querySelectorAll('#measureFields [data-measure]').forEach(i=>{if(i.value!=='')measures[i.dataset.measure]=i.value});document.querySelectorAll('#measureFields .measure-row[data-extra]').forEach(r=>{let a=r.children[0].value.trim(),v=r.children[1].value;if(a&&v!=='')measures[a]=v});let id=document.getElementById('clientId').value||('c'+Date.now());let obj={id,name,phone:document.getElementById('phone').value,gender:document.getElementById('gender').value,date:document.getElementById('date').value,notes:document.getElementById('notes').value,measures};let ix=db.clients.findIndex(c=>c.id===id);if(ix>=0)db.clients[ix]=obj;else db.clients.unshift(obj);persist();resetForm();show('clients');alert('Client enregistré.')}
+function resetForm(){['clientId','name','phone','notes','date'].forEach(id=>document.getElementById(id).value='');document.getElementById('gender').value='Femme';document.getElementById('formTitle').textContent='Nouveau client';buildMeasureFields()}
+function editClient(id){let c=db.clients.find(x=>x.id===id);if(!c)return;show('form');document.getElementById('formTitle').textContent='Modifier le client';document.getElementById('clientId').value=c.id;document.getElementById('name').value=c.name;document.getElementById('phone').value=c.phone||'';document.getElementById('gender').value=c.gender||'Femme';document.getElementById('date').value=c.date||'';document.getElementById('notes').value=c.notes||'';buildMeasureFields(c.measures||{});let known=[...defaults,...db.custom.map(x=>x.name)];Object.entries(c.measures||{}).filter(([k])=>!known.includes(k)).forEach(([k,v])=>{let d=document.createElement('div');d.className='measure-row';d.dataset.extra='1';d.innerHTML=`<input value="${esc(k)}"><input type="number" step="0.1" value="${esc(v)}"><button onclick="this.parentElement.remove()">×</button>`;document.getElementById('measureFields').appendChild(d)})}
+function deleteClient(id){if(confirm('Supprimer ce client et ses mesures ?')){db.clients=db.clients.filter(c=>c.id!==id);persist();renderClients()}}
+function addCustom(){let n=document.getElementById('customName').value.trim(),u=document.getElementById('customUnit').value;if(!n)return alert('Écris le nom de la mesure.');if(db.custom.some(x=>x.name.toLowerCase()===n.toLowerCase()))return alert('Cette mesure existe déjà.');db.custom.push({name:n,unit:u});persist();document.getElementById('customName').value='';renderCustom()}
+function renderCustom(){let el=document.getElementById('customList');el.innerHTML=db.custom.length?db.custom.map((x,i)=>`<div class="client"><strong>${esc(x.name)}</strong> <small>(${esc(x.unit)})</small><button class="danger" style="float:right" onclick="removeCustom(${i})">Supprimer</button></div>`).join(''):'<p class="muted">Aucune mesure personnalisée.</p>'}
+function removeCustom(i){if(confirm('Retirer cette mesure de la liste ? Les valeurs déjà enregistrées chez les clients seront conservées.')){db.custom.splice(i,1);persist();renderCustom()}}
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='GLORIOUS-STYLE-sauvegarde.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.clients)||!Array.isArray(x.custom))throw Error();if(confirm('Remplacer les données actuelles par cette sauvegarde ?')){db=x;persist();renderClients();alert('Sauvegarde importée.')}}catch(err){alert('Fichier de sauvegarde invalide.')}e.target.value=''};r.readAsText(f)}
+load();buildMeasureFields();renderClients();
+</script></body></html>
